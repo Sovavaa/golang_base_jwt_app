@@ -118,9 +118,6 @@ paths:
           description: Token pair
           schema:
             $ref: '#/definitions/models.TokenPair'
-          example:
-            access_token: eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.abc.def
-            refresh_token: cmFuZG9tcmVmcmVzaHRva2VuCg==
 
         - description: Token pair
           in: body
@@ -168,9 +165,6 @@ paths:
         description: Email and Password
         schema:
           $ref: '#/definitions/models.RegisterRequest'
-        example:
-          email: test@example.com
-          password: StrongP@ssw0rd!
 
       produces:
       - application/json
