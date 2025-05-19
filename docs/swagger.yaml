@@ -1,0 +1,216 @@
+definitions:
+  models.ErrorResponse:
+    type: object
+    properties:
+      error:
+        type: string
+        default: Unexpected error occurred
+
+  models.RegisterRequest:
+    type: object
+    properties:
+      email:
+        type: string
+        default: test@example.com
+      password:
+        type: string
+        default: StrongP@ssw0rd!
+
+  models.TokenPair:
+    type: object
+    properties:
+      access_token:
+        type: string
+        default: eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.abc.def
+      refresh_token:
+        type: string
+        default: cmFuZG9tcmVmcmVzaHRva2VuCg==
+
+  models.User:
+    type: object
+    properties:
+      id:
+        type: string
+        default: e0f9d2c4-1df7-4f2b-95fb-2c4dd5e84123
+      email:
+        type: string
+        default: test@example.com
+      created_at:
+        type: string
+        default: 2025-05-19T12:00:00Z
+      updated_at:
+        type: string
+        default: 2025-05-19T12:00:00Z
+
+  models.UserID:
+    type: object
+    properties:
+      id:
+        type: string
+        default: e0f9d2c4-1df7-4f2b-95fb-2c4dd5e84123
+info:
+  contact: {}
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Получение access и refresh токенов для пользователя по GUID
+      parameters:
+        - description: User ID
+          in: body
+          name: input
+          required: true
+          schema:
+            $ref: '#/definitions/models.UserID'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TokenPair'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Авторизация пользователя
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: Удаляет все refresh токены пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Выход из системы
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Получение новой пары токенов по старому refresh токену
+      parameters:
+        - name: input
+          in: body
+          required: true
+          description: Token pair
+          schema:
+            $ref: '#/definitions/models.TokenPair'
+          example:
+            access_token: eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.abc.def
+            refresh_token: cmFuZG9tcmVmcmVzaHRva2VuCg==
+
+        - description: Token pair
+          in: body
+          name: input
+          required: true
+          schema:
+            $ref: '#/definitions/models.TokenPair'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TokenPair'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Обновление токенов
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Создает нового пользователя с указанным email и паролем
+      parameters:
+      - description: Email and Password
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      - name: input
+        in: body
+        required: true
+        description: Email and Password
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+        example:
+          email: test@example.com
+          password: StrongP@ssw0rd!
+
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Регистрация пользователя
+      tags:
+      - auth
+  /auth/user:
+    get:
+      description: Возвращает GUID текущего аутентифицированного пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Получение текущего пользователя
+      tags:
+      - auth
+swagger: "2.0"
